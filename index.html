@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cazaam Store — Dukaanka Online-ka ah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: '#D4AF37',
+            darkbg: '#0A0A0A',
+            cardbg: '#141414',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #0A0A0A; color: #f5f5f5; font-family: system-ui, -apple-system, sans-serif; }
+    .gold-gradient { background: linear-gradient(135deg, #D4AF37, #FACC15); }
+    .gold-text { background: linear-gradient(135deg, #D4AF37, #FACC15); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-black/95 border-b border-yellow-500/30 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="showStore()">
+        <div class="w-9 h-9 rounded-full gold-gradient flex items-center justify-center text-black font-bold text-lg">C</div>
+        <span class="text-xl font-extrabold gold-text tracking-wide">Cazaam Store</span>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="openCart()" class="relative bg-zinc-900 border border-yellow-500/40 text-yellow-400 px-3 py-2 rounded-lg text-sm font-semibold hover:bg-zinc-800">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span id="cart-count" class="ml-1 bg-yellow-400 text-black text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button id="admin-nav-btn" onclick="openAdminLogin()" class="gold-gradient text-black px-3 py-2 rounded-lg text-sm font-bold hover:opacity-90">
+          <i class="fa-solid fa-lock mr-1"></i> Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- STOREFRONT VIEW -->
+  <main id="store-view" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    <!-- Hero -->
+    <section class="rounded-2xl bg-gradient-to-r from-zinc-900 via-black to-zinc-900 border border-yellow-500/30 p-6 sm:p-10 mb-8 text-center">
+      <h1 class="text-3xl sm:text-5xl font-extrabold mb-3">
+        Ku soo dhowow <span class="gold-text">Cazaam Store</span>
+      </h1>
+      <p class="text-zinc-300 text-sm sm:text-base max-w-xl mx-auto mb-5">
+        Alaab tayo sare leh iyo qiimo jaban. Ku bixi <strong class="text-yellow-400">EVC Plus</strong> ama <strong class="text-yellow-400">eDahab</strong> (252615632121).
+      </p>
+      <a href="#products-section" class="inline-block gold-gradient text-black font-bold px-6 py-3 rounded-xl shadow-lg hover:opacity-90">
+        Hadda Dukaamayso <i class="fa-solid fa-arrow-down ml-1"></i>
+      </a>
+    </section>
+
+    <!-- Search & Categories -->
+    <div id="products-section" class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center mb-6">
+      <input id="search-input" type="text" oninput="renderProducts()" placeholder="Raadi alaab..."
+        class="bg-cardbg border border-yellow-500/30 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-yellow-400 sm:w-72" />
+      <div id="category-tabs" class="flex gap-2 overflow-x-auto pb-1"></div>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </main>
+
+  <!-- ADMIN PANEL VIEW -->
+  <section id="admin-view" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-yellow-500/30">
+      <div>
+        <h2 class="text-2xl font-extrabold gold-text">Maamulka Cazaam Store (Admin)</h2>
+        <p class="text-zinc-400 text-xs">Halkan ka dar alaab cusub, wax ka beddel, ama ka eeg dalabaadka.</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="showStore()" class="bg-zinc-800 border border-zinc-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+          <i class="fa-solid fa-store mr-1"></i> Dukaanka
+        </button>
+        <button onclick="logoutAdmin()" class="bg-red-600/80 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+          Ka bax
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Tabs -->
+    <div class="flex gap-2 mb-6 overflow-x-auto">
+      <button onclick="switchAdminTab('products')" id="tab-products" class="admin-tab gold-gradient text-black font-bold px-4 py-2 rounded-lg text-sm">Alaabta</button>
+      <button onclick="switchAdminTab('orders')" id="tab-orders" class="admin-tab bg-zinc-900 border border-yellow-500/30 text-yellow-400 font-bold px-4 py-2 rounded-lg text-sm">Dalabaadka</button>
+      <button onclick="switchAdminTab('supabase')" id="tab-supabase" class="admin-tab bg-zinc-900 border border-yellow-500/30 text-yellow-400 font-bold px-4 py-2 rounded-lg text-sm">Xiriirka Supabase</button>
+    </div>
+
+    <!-- Tab: Products -->
+    <div id="admin-tab-products" class="space-y-6">
+      <form id="product-form" onsubmit="saveProduct(event)" class="bg-cardbg border border-yellow-500/30 rounded-2xl p-5 space-y-4">
+        <h3 id="form-title" class="text-lg font-bold text-yellow-400">Ku dar Alaab Cusub</h3>
+        <input type="hidden" id="edit-product-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <input id="p-name" type="text" required placeholder="Magaca alaabta" class="bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+          <input id="p-price" type="number" step="0.01" required placeholder="Qiimaha ($)" class="bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+          <select id="p-category" class="bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+            <option value="Dharka">Dharka</option>
+            <option value="Elektaroonig">Elektaroonig</option>
+            <option value="Dahab & Agab">Dahab & Agab</option>
+            <option value="Kale">Kale</option>
+          </select>
+          <input id="p-image" type="url" placeholder="Link-ga sawirka (URL) - ikhtiyaari" class="bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+        </div>
+        <textarea id="p-desc" rows="2" placeholder="Faahfaahin kooban..." class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+        <div class="flex gap-2">
+          <button type="submit" class="gold-gradient text-black font-bold px-5 py-2 rounded-lg text-sm">Kaydi Alaabta</button>
+          <button type="button" onclick="resetProductForm()" class="bg-zinc-800 text-zinc-200 px-4 py-2 rounded-lg text-sm">Tirtir foomka</button>
+        </div>
+      </form>
+
+      <div class="bg-cardbg border border-yellow-500/30 rounded-2xl p-5 overflow-x-auto">
+        <h3 class="text-lg font-bold text-yellow-400 mb-3">Liiska Alaabta</h3>
+        <table class="w-full text-sm text-left">
+          <thead class="text-zinc-400 border-b border-zinc-800">
+            <tr>
+              <th class="py-2">Alaabta</th>
+              <th class="py-2">Qaybta</th>
+              <th class="py-2">Qiimaha</th>
+              <th class="py-2 text-right">Ficil</th>
+            </tr>
+          </thead>
+          <tbody id="admin-product-list"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab: Orders -->
+    <div id="admin-tab-orders" class="hidden bg-cardbg border border-yellow-500/30 rounded-2xl p-5">
+      <h3 class="text-lg font-bold text-yellow-400 mb-4">Dalabaadka Macaamiisha</h3>
+      <div id="admin-orders-list" class="space-y-3"></div>
+    </div>
+
+    <!-- Tab: Supabase -->
+    <div id="admin-tab-supabase" class="hidden bg-cardbg border border-yellow-500/30 rounded-2xl p-5 space-y-4">
+      <h3 class="text-lg font-bold text-yellow-400">Xiriirka Supabase (Internet Database)</h3>
+      <p class="text-xs text-zinc-400">Geli Project URL iyo <strong>Anon Key</strong> (ha gelin service_role key). Xogta waxay kaloo si toos ah ugu kaydsan tahay qalabkaaga.</p>
+      <input id="sb-url" type="url" placeholder="https://pxynsqdeckwvovewyqoz.supabase.co" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+      <input id="sb-key" type="text" placeholder="Supabase Anon Public Key" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+      <button onclick="saveSupabaseConfig()" class="gold-gradient text-black font-bold px-5 py-2 rounded-lg text-sm">Kaydi oo Xir</button>
+      <p id="sb-status" class="text-xs text-zinc-300"></p>
+    </div>
+  </section>
+
+  <!-- CART MODAL -->
+  <div id="cart-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-yellow-500/40 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold gold-text">Gaadhigaaga</h3>
+        <button onclick="closeCart()" class="text-zinc-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <div id="cart-items" class="space-y-3 mb-4"></div>
+      <div class="flex justify-between font-bold text-lg border-t border-zinc-800 pt-3 mb-4">
+        <span>Wadarta:</span>
+        <span id="cart-total" class="text-yellow-400">$0.00</span>
+      </div>
+
+      <form onsubmit="submitOrder(event)" class="space-y-3 border-t border-zinc-800 pt-4">
+        <h4 class="font-bold text-yellow-400 text-sm">Lacag-bixinta (EVC Plus / eDahab)</h4>
+        <div class="bg-black border border-yellow-500/30 rounded-xl p-3 text-sm flex items-center justify-between">
+          <div>
+            <p class="text-zinc-400 text-xs">U dir lacagta lambarkan:</p>
+            <p class="font-bold text-yellow-400 text-base">252615632121</p>
+          </div>
+          <button type="button" onclick="copyNumber()" class="bg-zinc-800 text-yellow-400 px-3 py-1.5 rounded-lg text-xs font-bold">Copy</button>
+        </div>
+        <div class="flex gap-4 text-sm">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="payment" value="EVC Plus" checked class="accent-yellow-400" /> EVC Plus
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="payment" value="eDahab" class="accent-yellow-400" /> eDahab
+          </label>
+        </div>
+        <input id="cust-name" required placeholder="Magacaaga" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+        <input id="cust-phone" required placeholder="Telefoonkaaga" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+        <input id="cust-address" required placeholder="Cinwaanka / Xaafadda" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+        <button type="submit" class="w-full gold-gradient text-black font-bold py-2.5 rounded-xl">Xaqiiji Dalabka</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN MODAL -->
+  <div id="login-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-cardbg border border-yellow-500/40 rounded-2xl w-full max-w-sm p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold gold-text">Gal Maamulka (Admin)</h3>
+        <button onclick="closeLoginModal()" class="text-zinc-400 hover:text-white text-xl">&times;</button>
+      </div>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+        <input id="login-email" type="email" required placeholder="Email (admin@cazaam.so)" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+        <input id="login-pass" type="password" required placeholder="Password (cazaam123)" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
+        <p class="text-xs text-zinc-400">Xogta tijaabada: <code>admin@cazaam.so</code> / <code>cazaam123</code></p>
+        <button type="submit" class="w-full gold-gradient text-black font-bold py-2.5 rounded-xl">Log in</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-black border-t border-yellow-500/20 py-6 mt-10 text-center text-sm text-zinc-400">
+    <p class="font-bold gold-text text-base mb-1">Cazaam Store</p>
+    <p>Telefoon / WhatsApp: <a href="https://wa.me/252615632121" class="text-yellow-400 hover:underline">+252 615 632 121</a></p>
+    <p class="text-xs mt-1">Lacag-bixinta: EVC Plus & eDahab</p>
+  </footer>
+
+  <script>
+    const defaultProducts = [
+      { id: 1, name: "Saacad Dahabi ah (Luxury)", price: 35, category: "Dahab & Agab", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500", desc: "Saacad tayo sare leh oo midab dahabi ah." },
+      { id: 2, name: "Samaacado Wireless", price: 25, category: "Elektaroonig", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500", desc: "Cod saafi ah iyo batari waara." },
+      { id: 3, name: "Jaakad Madow Casri ah", price: 28, category: "Dharka", image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=500", desc: "Ku habboon labiska casriga ah." },
+      { id: 4, name: "Ookiyaale Qorraxda", price: 12, category: "Dahab & Agab", image: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=500", desc: "Ilaalinta indhaha iyo qurux." }
+    ];
+
+    let products = JSON.parse(localStorage.getItem('cazaam_products')) || defaultProducts;
+    let orders = JSON.parse(localStorage.getItem('cazaam_orders')) || [];
+    let cart = [];
+    let activeCategory = 'Dhammaan';
+    let isAdmin = sessionStorage.getItem('cazaam_admin') === 'true';
+    let supabaseClient = null;
+
+    function initSupabase() {
+      const url = localStorage.getItem('cazaam_sb_url') || 'https://pxynsqdeckwvovewyqoz.supabase.co';
+      const key = localStorage.getItem('cazaam_sb_key') || '';
+      document.getElementById('sb-url').value = url;
+      document.getElementById('sb-key').value = key;
+      if (url && key && window.supabase) {
+        supabaseClient = window.supabase.createClient(url, key);
+        document.getElementById('sb-status').textContent = 'Supabase wuu ku xiran yahay (Ready).';
+      }
+    }
+
+    function saveSupabaseConfig() {
+      const url = document.getElementById('sb-url').value.trim();
+      const key = document.getElementById('sb-key').value.trim();
+      localStorage.setItem('cazaam_sb_url', url);
+      localStorage.setItem('cazaam_sb_key', key);
+      initSupabase();
+      alert('Xiriirka Supabase waa la kaydiyay!');
+    }
+
+    function renderCategories() {
+      const cats = ['Dhammaan', 'Dharka', 'Elektaroonig', 'Dahab & Agab', 'Kale'];
+      document.getElementById('category-tabs').innerHTML = cats.map(c =>
+        `<button onclick="setCategory('${c}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${activeCategory === c ? 'gold-gradient text-black' : 'bg-cardbg border border-yellow-500/30 text-yellow-400'}">${c}</button>`
+      ).join('');
+    }
+
+    function setCategory(c) { activeCategory = c; renderCategories(); renderProducts(); }
+
+    function renderProducts() {
+      const q = document.getElementById('search-input').value.toLowerCase();
+      const filtered = products.filter(p =>
+        (activeCategory === 'Dhammaan' || p.category === activeCategory) &&
+        p.name.toLowerCase().includes(q)
+      );
+      document.getElementById('product-grid').innerHTML = filtered.map(p => `
+        <div class="bg-cardbg border border-yellow-500/25 rounded-2xl overflow-hidden flex flex-col hover:border-yellow-400/60 transition">
+          <img src="${p.image || 'https://via.placeholder.com/400x300/141414/D4AF37?text=Cazaam+Store'}" alt="${p.name}" class="w-full h-48 object-cover bg-zinc-900" />
+          <div class="p-4 flex flex-col flex-1">
+            <span class="text-[11px] uppercase tracking-wider text-yellow-400/80 font-semibold">${p.category}</span>
+            <h3 class="text-lg font-bold text-white mt-0.5">${p.name}</h3>
+            <p class="text-xs text-zinc-400 mt-1 flex-1">${p.desc || ''}</p>
+            <div class="flex items-center justify-between mt-4 pt-3 border-t border-zinc-800">
+              <span class="text-xl font-extrabold text-yellow-400">$${Number(p.price).toFixed(2)}</span>
+              <button onclick="addToCart(${p.id})" class="gold-gradient text-black px-3.5 py-2 rounded-lg text-xs font-bold hover:opacity-90">
+                <i class="fa-solid fa-plus mr-1"></i> Ku dar
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('') || `<p class="text-zinc-400 col-span-full text-center py-8">Alaab lama helin.</p>`;
+    }
+
+    function addToCart(id) {
+      const p = products.find(x => x.id === id);
+      const existing = cart.find(x => x.id === id);
+      if (existing) existing.qty++;
+      else cart.push({ ...p, qty: 1 });
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      document.getElementById('cart-count').textContent = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('cart-total').textContent = `$${total.toFixed(2)}`;
+      document.getElementById('cart-items').innerHTML = cart.map(i => `
+        <div class="flex items-center justify-between bg-black border border-zinc-800 rounded-xl p-2.5 text-sm">
+          <div>
+            <p class="font-bold">${i.name}</p>
+            <p class="text-xs text-yellow-400">$${i.price} x ${i.qty}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="changeQty(${i.id}, -1)" class="w-7 h-7 bg-zinc-800 rounded">-</button>
+            <span>${i.qty}</span>
+            <button onclick="changeQty(${i.id}, 1)" class="w-7 h-7 bg-zinc-800 rounded">+</button>
+          </div>
+        </div>
+      `).join('') || `<p class="text-zinc-400 text-sm text-center py-3">Gaadhigaagu wuu madhan yahay.</p>`;
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(x => x.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+      updateCartUI();
+    }
+
+    function openCart() { document.getElementById('cart-modal').classList.remove('hidden'); updateCartUI(); }
+    function closeCart() { document.getElementById('cart-modal').classList.add('hidden'); }
+    function copyNumber() { navigator.clipboard.writeText('252615632121'); alert('Lambarka 252615632121 waa la koobiyeeyay!'); }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      if (!cart.length) return alert('Fadlan marka hore alaab ku dar gaadhiga.');
+      const payment = document.querySelector('input[name="payment"]:checked').value;
+      const order = {
+        id: Date.now(),
+        customer: document.getElementById('cust-name').value,
+        phone: document.getElementById('cust-phone').value,
+        address: document.getElementById('cust-address').value,
+        payment,
+        items: cart.map(i => `${i.name} (x${i.qty})`).join(', '),
+        total: cart.reduce((s, i) => s + i.price * i.qty, 0),
+        status: 'Cusub',
+        date: new Date().toLocaleString()
+      };
+      orders.unshift(order);
+      localStorage.setItem('cazaam_orders', JSON.stringify(orders));
+      const msg = encodeURIComponent(`Dalab Cusub - Cazaam Store\nMagaca: ${order.customer}\nTelefoon: ${order.phone}\nCinwaan: ${order.address}\nLacag-bixinta: ${order.payment}\nAlaabta: ${order.items}\nWadarta: $${order.total.toFixed(2)}`);
+      cart = [];
+      updateCartUI();
+      closeCart();
+      alert('Dalabkaaga waa la diiwaangeliyay! Waxaad hadda ku diri kartaa WhatsApp.');
+      window.open(`https://wa.me/252615632121?text=${msg}`, '_blank');
+    }
+
+    // ADMIN LOGIC
+    function openAdminLogin() {
+      if (isAdmin) showAdminPanel();
+      else document.getElementById('login-modal').classList.remove('hidden');
+    }
+    function closeLoginModal() { document.getElementById('login-modal').classList.add('hidden'); }
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-pass').value;
+      if (email === 'admin@cazaam.so' && pass === 'cazaam123') {
+        isAdmin = true;
+        sessionStorage.setItem('cazaam_admin', 'true');
+        closeLoginModal();
+        showAdminPanel();
+      } else {
+        alert('Email ama password waa khalad!');
+      }
+    }
+    function logoutAdmin() {
+      isAdmin = false;
+      sessionStorage.removeItem('cazaam_admin');
+      showStore();
+    }
+    function showAdminPanel() {
+      document.getElementById('store-view').classList.add('hidden');
+      document.getElementById('admin-view').classList.remove('hidden');
+      renderAdminProducts();
+      renderAdminOrders();
+    }
+    function showStore() {
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('store-view').classList.remove('hidden');
+      renderProducts();
+    }
+    function switchAdminTab(tab) {
+      ['products', 'orders', 'supabase'].forEach(t => {
+        document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab
+          ? 'admin-tab gold-gradient text-black font-bold px-4 py-2 rounded-lg text-sm'
+          : 'admin-tab bg-zinc-900 border border-yellow-500/30 text-yellow-400 font-bold px-4 py-2 rounded-lg text-sm';
+      });
+    }
+    function saveProduct(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-product-id').value;
+      const obj = {
+        id: editId ? Number(editId) : Date.now(),
+        name: document.getElementById('p-name').value.trim(),
+        price: Number(document.getElementById('p-price').value),
+        category: document.getElementById('p-category').value,
+        image: document.getElementById('p-image').value.trim(),
+        desc: document.getElementById('p-desc').value.trim()
+      };
+      if (editId) products = products.map(p => p.id === obj.id ? obj : p);
+      else products.unshift(obj);
+      localStorage.setItem('cazaam_products', JSON.stringify(products));
+      resetProductForm();
+      renderAdminProducts();
+      alert('Alaabta waa la kaydiyay!');
+    }
+    function editProduct(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('edit-product-id').value = p.id;
+      document.getElementById('p-name').value = p.name;
+      document.getElementById('p-price').value = p.price;
+      document.getElementById('p-category').value = p.category;
+      document.getElementById('p-image').value = p.image || '';
+      document.getElementById('p-desc').value = p.desc || '';
+      document.getElementById('form-title').textContent = 'Wax ka beddel Alaabta';
+    }
+    function deleteProduct(id) {
+      if (!confirm('Ma hubtaa inaad tirtirto alaabtan?')) return;
+      products = products.filter(p => p.id !== id);
+      localStorage.setItem('cazaam_products', JSON.stringify(products));
+      renderAdminProducts();
+    }
+    function resetProductForm() {
+      document.getElementById('product-form').reset();
+      document.getElementById('edit-product-id').value = '';
+      document.getElementById('form-title').textContent = 'Ku dar Alaab Cusub';
+    }
+    function renderAdminProducts() {
+      document.getElementById('admin-product-list').innerHTML = products.map(p => `
+        <tr class="border-b border-zinc-800/70">
+          <td class="py-2.5 font-semibold">${p.name}</td>
+          <td class="py-2.5 text-zinc-400">${p.category}</td>
+          <td class="py-2.5 text-yellow-400 font-bold">$${Number(p.price).toFixed(2)}</td>
+          <td class="py-2.5 text-right space-x-2">
+            <button onclick="editProduct(${p.id})" class="text-yellow-400 hover:underline text-xs font-bold">Beddel</button>
+            <button onclick="deleteProduct(${p.id})" class="text-red-400 hover:underline text-xs font-bold">Tirtir</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+    function renderAdminOrders() {
+      document.getElementById('admin-orders-list').innerHTML = orders.map(o => `
+        <div class="bg-black border border-zinc-800 rounded-xl p-4 text-sm space-y-1">
+          <div class="flex justify-between">
+            <span class="font-bold text-yellow-400">${o.customer} (${o.phone})</span>
+            <span class="text-xs bg-yellow-400/20 text-yellow-400 px-2 py-0.5 rounded">${o.payment}</span>
+          </div>
+          <p class="text-zinc-300 text-xs">${o.items}</p>
+          <p class="text-zinc-400 text-xs">Cinwaan: ${o.address} • ${o.date}</p>
+          <p class="font-bold text-white">Wadarta: $${Number(o.total).toFixed(2)}</p>
+        </div>
+      `).join('') || `<p class="text-zinc-400 text-sm">Wali dalabaad ma jiraan.</p>`;
+    }
+
+    initSupabase();
+    renderCategories();
+    renderProducts();
+  </script>
+</body>
+</html>
