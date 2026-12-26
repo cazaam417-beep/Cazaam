@@ -3,463 +3,554 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cazaam Store — Dukaanka Online-ka ah</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            gold: '#D4AF37',
-            darkbg: '#0A0A0A',
-            cardbg: '#141414',
-          }
-        }
+  <title>Ciyaarta Calamada Adduunka</title>
+  <style>
+    :root {
+      --bg1: #0f172a;
+      --bg2: #1e293b;
+      --card: #ffffff;
+      --accent: #38bdf8;
+      --gold: #facc15;
+      --green: #22c55e;
+      --red: #ef4444;
+      --box1: #3b82f6;
+      --box2: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Profile photo corner badge */
+    .profile-badge {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 100;
+    }
+
+    .avatar-wrap {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      background: #334155;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .avatar-wrap:hover {
+      transform: scale(1.06);
+    }
+
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .avatar-placeholder {
+      font-size: 26px;
+      color: #e2e8f0;
+      user-select: none;
+    }
+
+    .avatar-label {
+      font-size: 11px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    #photoInput {
+      display: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      margin-top: 24px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .stats {
+      display: inline-flex;
+      gap: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+
+    .stats span strong {
+      color: var(--gold);
+    }
+
+    /* 4 flags at the top */
+    .flags-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .flag-card {
+      background: rgba(255, 255, 255, 0.09);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .flag-card.target {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .flag-card img {
+      width: 68px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 6px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .flag-card .flag-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    .prompt-box {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      font-size: 1.08rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .prompt-box .highlight {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    /* 4 mystery boxes below */
+    .boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .mystery-box {
+      perspective: 800px;
+      height: 138px;
+      cursor: pointer;
+    }
+
+    .box-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .mystery-box.flipped .box-inner {
+      transform: rotateY(180deg);
+    }
+
+    .box-front, .box-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .box-front {
+      background: linear-gradient(145deg, var(--box1), var(--box2));
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    .box-front .num {
+      font-size: 2.3rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .box-front .gift {
+      font-size: 1.3rem;
+      margin-top: 6px;
+      opacity: 0.9;
+    }
+
+    .mystery-box:hover:not(.flipped) .box-front {
+      filter: brightness(1.1);
+    }
+
+    .box-back {
+      background: #ffffff;
+      color: #0f172a;
+      transform: rotateY(180deg);
+      border: 3px solid #cbd5e1;
+      padding: 8px;
+      gap: 6px;
+    }
+
+    .box-back.correct {
+      border-color: var(--green);
+      background: #f0fdf4;
+    }
+
+    .box-back.wrong {
+      border-color: var(--red);
+      background: #fef2f2;
+    }
+
+    .box-back img {
+      width: 72px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .box-back span {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .feedback {
+      min-height: 30px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .feedback.win { color: #4ade80; }
+    .feedback.lose { color: #f87171; }
+
+    .btn-next {
+      background: var(--gold);
+      color: #0f172a;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 800;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(250, 204, 21, 0.35);
+      transition: transform 0.15s ease, opacity 0.2s;
+    }
+
+    .btn-next:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-next:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -12px;
+      border-radius: 2px;
+      animation: fall linear forwards;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0.85;
       }
     }
-  </script>
-  <style>
-    body { background-color: #0A0A0A; color: #f5f5f5; font-family: system-ui, -apple-system, sans-serif; }
-    .gold-gradient { background: linear-gradient(135deg, #D4AF37, #FACC15); }
-    .gold-text { background: linear-gradient(135deg, #D4AF37, #FACC15); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    @media (max-width: 560px) {
+      .flags-row, .boxes-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .profile-badge {
+        top: 10px;
+        right: 10px;
+      }
+      .avatar-wrap {
+        width: 52px;
+        height: 52px;
+      }
+      .container {
+        margin-top: 56px;
+      }
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
-  <!-- HEADER -->
-  <header class="sticky top-0 z-40 bg-black/95 border-b border-yellow-500/30 backdrop-blur">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2 cursor-pointer" onclick="showStore()">
-        <div class="w-9 h-9 rounded-full gold-gradient flex items-center justify-center text-black font-bold text-lg">C</div>
-        <span class="text-xl font-extrabold gold-text tracking-wide">Cazaam Store</span>
-      </div>
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button onclick="openCart()" class="relative bg-zinc-900 border border-yellow-500/40 text-yellow-400 px-3 py-2 rounded-lg text-sm font-semibold hover:bg-zinc-800">
-          <i class="fa-solid fa-cart-shopping"></i>
-          <span id="cart-count" class="ml-1 bg-yellow-400 text-black text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
-        </button>
-        <button id="admin-nav-btn" onclick="openAdminLogin()" class="gold-gradient text-black px-3 py-2 rounded-lg text-sm font-bold hover:opacity-90">
-          <i class="fa-solid fa-lock mr-1"></i> Admin
-        </button>
-      </div>
+  <!-- Sawirkaaga Geeska (ku dhex jira faylka) -->
+  <div class="profile-badge">
+    <div class="avatar-wrap" title="Sawirkaaga">
+      <img id="userAvatar" src="data:image/jpeg;base64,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" alt="Sawirkaaga" style="display: block;" />
     </div>
-  </header>
-
-  <!-- STOREFRONT VIEW -->
-  <main id="store-view" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
-    <!-- Hero -->
-    <section class="rounded-2xl bg-gradient-to-r from-zinc-900 via-black to-zinc-900 border border-yellow-500/30 p-6 sm:p-10 mb-8 text-center">
-      <h1 class="text-3xl sm:text-5xl font-extrabold mb-3">
-        Ku soo dhowow <span class="gold-text">Cazaam Store</span>
-      </h1>
-      <p class="text-zinc-300 text-sm sm:text-base max-w-xl mx-auto mb-5">
-        Alaab tayo sare leh iyo qiimo jaban. Ku bixi <strong class="text-yellow-400">EVC Plus</strong> ama <strong class="text-yellow-400">eDahab</strong> (252615632121).
-      </p>
-      <a href="#products-section" class="inline-block gold-gradient text-black font-bold px-6 py-3 rounded-xl shadow-lg hover:opacity-90">
-        Hadda Dukaamayso <i class="fa-solid fa-arrow-down ml-1"></i>
-      </a>
-    </section>
-
-    <!-- Search & Categories -->
-    <div id="products-section" class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center mb-6">
-      <input id="search-input" type="text" oninput="renderProducts()" placeholder="Raadi alaab..."
-        class="bg-cardbg border border-yellow-500/30 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-yellow-400 sm:w-72" />
-      <div id="category-tabs" class="flex gap-2 overflow-x-auto pb-1"></div>
-    </div>
-
-    <!-- Product Grid -->
-    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-  </main>
-
-  <!-- ADMIN PANEL VIEW -->
-  <section id="admin-view" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-6">
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-yellow-500/30">
-      <div>
-        <h2 class="text-2xl font-extrabold gold-text">Maamulka Cazaam Store (Admin)</h2>
-        <p class="text-zinc-400 text-xs">Halkan ka dar alaab cusub, wax ka beddel, ama ka eeg dalabaadka.</p>
-      </div>
-      <div class="flex gap-2">
-        <button onclick="showStore()" class="bg-zinc-800 border border-zinc-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">
-          <i class="fa-solid fa-store mr-1"></i> Dukaanka
-        </button>
-        <button onclick="logoutAdmin()" class="bg-red-600/80 text-white px-4 py-2 rounded-lg text-sm font-semibold">
-          Ka bax
-        </button>
-      </div>
-    </div>
-
-    <!-- Admin Tabs -->
-    <div class="flex gap-2 mb-6 overflow-x-auto">
-      <button onclick="switchAdminTab('products')" id="tab-products" class="admin-tab gold-gradient text-black font-bold px-4 py-2 rounded-lg text-sm">Alaabta</button>
-      <button onclick="switchAdminTab('orders')" id="tab-orders" class="admin-tab bg-zinc-900 border border-yellow-500/30 text-yellow-400 font-bold px-4 py-2 rounded-lg text-sm">Dalabaadka</button>
-      <button onclick="switchAdminTab('supabase')" id="tab-supabase" class="admin-tab bg-zinc-900 border border-yellow-500/30 text-yellow-400 font-bold px-4 py-2 rounded-lg text-sm">Xiriirka Supabase</button>
-    </div>
-
-    <!-- Tab: Products -->
-    <div id="admin-tab-products" class="space-y-6">
-      <form id="product-form" onsubmit="saveProduct(event)" class="bg-cardbg border border-yellow-500/30 rounded-2xl p-5 space-y-4">
-        <h3 id="form-title" class="text-lg font-bold text-yellow-400">Ku dar Alaab Cusub</h3>
-        <input type="hidden" id="edit-product-id" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <input id="p-name" type="text" required placeholder="Magaca alaabta" class="bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
-          <input id="p-price" type="number" step="0.01" required placeholder="Qiimaha ($)" class="bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
-          <select id="p-category" class="bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
-            <option value="Dharka">Dharka</option>
-            <option value="Elektaroonig">Elektaroonig</option>
-            <option value="Dahab & Agab">Dahab & Agab</option>
-            <option value="Kale">Kale</option>
-          </select>
-          <input id="p-image" type="url" placeholder="Link-ga sawirka (URL) - ikhtiyaari" class="bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
-        </div>
-        <textarea id="p-desc" rows="2" placeholder="Faahfaahin kooban..." class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
-        <div class="flex gap-2">
-          <button type="submit" class="gold-gradient text-black font-bold px-5 py-2 rounded-lg text-sm">Kaydi Alaabta</button>
-          <button type="button" onclick="resetProductForm()" class="bg-zinc-800 text-zinc-200 px-4 py-2 rounded-lg text-sm">Tirtir foomka</button>
-        </div>
-      </form>
-
-      <div class="bg-cardbg border border-yellow-500/30 rounded-2xl p-5 overflow-x-auto">
-        <h3 class="text-lg font-bold text-yellow-400 mb-3">Liiska Alaabta</h3>
-        <table class="w-full text-sm text-left">
-          <thead class="text-zinc-400 border-b border-zinc-800">
-            <tr>
-              <th class="py-2">Alaabta</th>
-              <th class="py-2">Qaybta</th>
-              <th class="py-2">Qiimaha</th>
-              <th class="py-2 text-right">Ficil</th>
-            </tr>
-          </thead>
-          <tbody id="admin-product-list"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Tab: Orders -->
-    <div id="admin-tab-orders" class="hidden bg-cardbg border border-yellow-500/30 rounded-2xl p-5">
-      <h3 class="text-lg font-bold text-yellow-400 mb-4">Dalabaadka Macaamiisha</h3>
-      <div id="admin-orders-list" class="space-y-3"></div>
-    </div>
-
-    <!-- Tab: Supabase -->
-    <div id="admin-tab-supabase" class="hidden bg-cardbg border border-yellow-500/30 rounded-2xl p-5 space-y-4">
-      <h3 class="text-lg font-bold text-yellow-400">Xiriirka Supabase (Internet Database)</h3>
-      <p class="text-xs text-zinc-400">Geli Project URL iyo <strong>Anon Key</strong> (ha gelin service_role key). Xogta waxay kaloo si toos ah ugu kaydsan tahay qalabkaaga.</p>
-      <input id="sb-url" type="url" placeholder="https://pxynsqdeckwvovewyqoz.supabase.co" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
-      <input id="sb-key" type="text" placeholder="Supabase Anon Public Key" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
-      <button onclick="saveSupabaseConfig()" class="gold-gradient text-black font-bold px-5 py-2 rounded-lg text-sm">Kaydi oo Xir</button>
-      <p id="sb-status" class="text-xs text-zinc-300"></p>
-    </div>
-  </section>
-
-  <!-- CART MODAL -->
-  <div id="cart-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-cardbg border border-yellow-500/40 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
-      <div class="flex justify-between items-center mb-4">
-        <h3 class="text-xl font-bold gold-text">Gaadhigaaga</h3>
-        <button onclick="closeCart()" class="text-zinc-400 hover:text-white text-xl">&times;</button>
-      </div>
-      <div id="cart-items" class="space-y-3 mb-4"></div>
-      <div class="flex justify-between font-bold text-lg border-t border-zinc-800 pt-3 mb-4">
-        <span>Wadarta:</span>
-        <span id="cart-total" class="text-yellow-400">$0.00</span>
-      </div>
-
-      <form onsubmit="submitOrder(event)" class="space-y-3 border-t border-zinc-800 pt-4">
-        <h4 class="font-bold text-yellow-400 text-sm">Lacag-bixinta (EVC Plus / eDahab)</h4>
-        <div class="bg-black border border-yellow-500/30 rounded-xl p-3 text-sm flex items-center justify-between">
-          <div>
-            <p class="text-zinc-400 text-xs">U dir lacagta lambarkan:</p>
-            <p class="font-bold text-yellow-400 text-base">252615632121</p>
-          </div>
-          <button type="button" onclick="copyNumber()" class="bg-zinc-800 text-yellow-400 px-3 py-1.5 rounded-lg text-xs font-bold">Copy</button>
-        </div>
-        <div class="flex gap-4 text-sm">
-          <label class="flex items-center gap-2 cursor-pointer">
-            <input type="radio" name="payment" value="EVC Plus" checked class="accent-yellow-400" /> EVC Plus
-          </label>
-          <label class="flex items-center gap-2 cursor-pointer">
-            <input type="radio" name="payment" value="eDahab" class="accent-yellow-400" /> eDahab
-          </label>
-        </div>
-        <input id="cust-name" required placeholder="Magacaaga" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
-        <input id="cust-phone" required placeholder="Telefoonkaaga" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
-        <input id="cust-address" required placeholder="Cinwaanka / Xaafadda" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
-        <button type="submit" class="w-full gold-gradient text-black font-bold py-2.5 rounded-xl">Xaqiiji Dalabka</button>
-      </form>
-    </div>
+    <span class="avatar-label">Sawirkaaga</span>
   </div>
 
-  <!-- ADMIN LOGIN MODAL -->
-  <div id="login-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-cardbg border border-yellow-500/40 rounded-2xl w-full max-w-sm p-6">
-      <div class="flex justify-between items-center mb-4">
-        <h3 class="text-xl font-bold gold-text">Gal Maamulka (Admin)</h3>
-        <button onclick="closeLoginModal()" class="text-zinc-400 hover:text-white text-xl">&times;</button>
+  <div class="container">
+    <header>
+      <h1>🌍 Ciyaarta Calamada Adduunka</h1>
+      <div class="stats">
+        <span>Dhibcahaaga: <strong id="score">0</strong></span>
+        <span>Wareegga: <strong id="round">1</strong></span>
       </div>
-      <form onsubmit="handleAdminLogin(event)" class="space-y-3">
-        <input id="login-email" type="email" required placeholder="Email (admin@cazaam.so)" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
-        <input id="login-pass" type="password" required placeholder="Password (cazaam123)" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white" />
-        <p class="text-xs text-zinc-400">Xogta tijaabada: <code>admin@cazaam.so</code> / <code>cazaam123</code></p>
-        <button type="submit" class="w-full gold-gradient text-black font-bold py-2.5 rounded-xl">Log in</button>
-      </form>
-    </div>
-  </div>
+    </header>
 
-  <!-- FOOTER -->
-  <footer class="bg-black border-t border-yellow-500/20 py-6 mt-10 text-center text-sm text-zinc-400">
-    <p class="font-bold gold-text text-base mb-1">Cazaam Store</p>
-    <p>Telefoon / WhatsApp: <a href="https://wa.me/252615632121" class="text-yellow-400 hover:underline">+252 615 632 121</a></p>
-    <p class="text-xs mt-1">Lacag-bixinta: EVC Plus & eDahab</p>
-  </footer>
+    <!-- 4 Calan oo kor ka muuqda -->
+    <div class="flags-row" id="flagsRow"></div>
+
+    <!-- Farriinta nasiibka -->
+    <div class="prompt-box" id="promptBox">
+      Nasiibkaaga tijaabi! Xaggee ku jiraa calanka <span class="highlight" id="targetName">...</span>?
+    </div>
+
+    <!-- 4 Sanduuq oo gambisan -->
+    <div class="boxes-grid" id="boxesGrid"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="btn-next" id="nextBtn" onclick="nextRound()" disabled>Wareegga Xiga ➜</button>
+  </div>
 
   <script>
-    const defaultProducts = [
-      { id: 1, name: "Saacad Dahabi ah (Luxury)", price: 35, category: "Dahab & Agab", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500", desc: "Saacad tayo sare leh oo midab dahabi ah." },
-      { id: 2, name: "Samaacado Wireless", price: 25, category: "Elektaroonig", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500", desc: "Cod saafi ah iyo batari waara." },
-      { id: 3, name: "Jaakad Madow Casri ah", price: 28, category: "Dharka", image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=500", desc: "Ku habboon labiska casriga ah." },
-      { id: 4, name: "Ookiyaale Qorraxda", price: 12, category: "Dahab & Agab", image: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=500", desc: "Ilaalinta indhaha iyo qurux." }
+    // Liiska Calamada Adduunka
+    const ALL_COUNTRIES = [
+      { code: "so", name: "Soomaaliya" },
+      { code: "us", name: "Mareykanka" },
+      { code: "tr", name: "Turkiga" },
+      { code: "jp", name: "Japan" },
+      { code: "gb", name: "Ingiriiska" },
+      { code: "sa", name: "Sacuudiga" },
+      { code: "ke", name: "Kenya" },
+      { code: "et", name: "Itoobiya" },
+      { code: "eg", name: "Masar" },
+      { code: "br", name: "Brazil" },
+      { code: "fr", name: "Faransiiska" },
+      { code: "de", name: "Jarmalka" },
+      { code: "it", name: "Talyaaniga" },
+      { code: "cn", name: "Shiinaha" },
+      { code: "ca", name: "Kanada" },
+      { code: "za", name: "Koonfur Afrika" }
     ];
 
-    let products = JSON.parse(localStorage.getItem('cazaam_products')) || defaultProducts;
-    let orders = JSON.parse(localStorage.getItem('cazaam_orders')) || [];
-    let cart = [];
-    let activeCategory = 'Dhammaan';
-    let isAdmin = sessionStorage.getItem('cazaam_admin') === 'true';
-    let supabaseClient = null;
+    let score = 0;
+    let round = 1;
+    let currentTarget = null;
+    let roundOver = false;
 
-    function initSupabase() {
-      const url = localStorage.getItem('cazaam_sb_url') || 'https://pxynsqdeckwvovewyqoz.supabase.co';
-      const key = localStorage.getItem('cazaam_sb_key') || '';
-      document.getElementById('sb-url').value = url;
-      document.getElementById('sb-key').value = key;
-      if (url && key && window.supabase) {
-        supabaseClient = window.supabase.createClient(url, key);
-        document.getElementById('sb-status').textContent = 'Supabase wuu ku xiran yahay (Ready).';
+    // Soo qabo sawirka kaydsan (localStorage) markasta oo ciyaarta la furo
+    const avatarImg = document.getElementById("userAvatar");
+
+    function loadSavedAvatar() {
+      avatarImg.style.display = "block";
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function flagUrl(code) {
+      return `https://flagcdn.com/w160/${code}.png`;
+    }
+
+    function playWinSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.09 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.09);
+          osc.stop(ctx.currentTime + idx * 0.09 + 0.26);
+        });
+      } catch (err) {}
+    }
+
+    function launchConfetti() {
+      const colors = ["#facc15", "#22c55e", "#38bdf8", "#f472b6", "#fb923c"];
+      for (let i = 0; i < 40; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (Math.random() * 1.5 + 1.8) + "s";
+        piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3500);
       }
     }
 
-    function saveSupabaseConfig() {
-      const url = document.getElementById('sb-url').value.trim();
-      const key = document.getElementById('sb-key').value.trim();
-      localStorage.setItem('cazaam_sb_url', url);
-      localStorage.setItem('cazaam_sb_key', key);
-      initSupabase();
-      alert('Xiriirka Supabase waa la kaydiyay!');
-    }
+    function startRound() {
+      roundOver = false;
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("feedback").className = "feedback";
+      document.getElementById("nextBtn").disabled = true;
 
-    function renderCategories() {
-      const cats = ['Dhammaan', 'Dharka', 'Elektaroonig', 'Dahab & Agab', 'Kale'];
-      document.getElementById('category-tabs').innerHTML = cats.map(c =>
-        `<button onclick="setCategory('${c}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap ${activeCategory === c ? 'gold-gradient text-black' : 'bg-cardbg border border-yellow-500/30 text-yellow-400'}">${c}</button>`
-      ).join('');
-    }
+      // Xulo 4 calan
+      const selected = shuffle(ALL_COUNTRIES).slice(0, 4);
+      currentTarget = selected[Math.floor(Math.random() * 4)];
 
-    function setCategory(c) { activeCategory = c; renderCategories(); renderProducts(); }
+      // Muuji 4-ta calan ee kore
+      const flagsRow = document.getElementById("flagsRow");
+      flagsRow.innerHTML = "";
+      selected.forEach(c => {
+        const card = document.createElement("div");
+        card.className = "flag-card" + (c.code === currentTarget.code ? " target" : "");
+        card.innerHTML = `
+          <img src="${flagUrl(c.code)}" alt="${c.name}" />
+          <div class="flag-name">${c.name}</div>
+        `;
+        flagsRow.appendChild(card);
+      });
 
-    function renderProducts() {
-      const q = document.getElementById('search-input').value.toLowerCase();
-      const filtered = products.filter(p =>
-        (activeCategory === 'Dhammaan' || p.category === activeCategory) &&
-        p.name.toLowerCase().includes(q)
-      );
-      document.getElementById('product-grid').innerHTML = filtered.map(p => `
-        <div class="bg-cardbg border border-yellow-500/25 rounded-2xl overflow-hidden flex flex-col hover:border-yellow-400/60 transition">
-          <img src="${p.image || 'https://via.placeholder.com/400x300/141414/D4AF37?text=Cazaam+Store'}" alt="${p.name}" class="w-full h-48 object-cover bg-zinc-900" />
-          <div class="p-4 flex flex-col flex-1">
-            <span class="text-[11px] uppercase tracking-wider text-yellow-400/80 font-semibold">${p.category}</span>
-            <h3 class="text-lg font-bold text-white mt-0.5">${p.name}</h3>
-            <p class="text-xs text-zinc-400 mt-1 flex-1">${p.desc || ''}</p>
-            <div class="flex items-center justify-between mt-4 pt-3 border-t border-zinc-800">
-              <span class="text-xl font-extrabold text-yellow-400">$${Number(p.price).toFixed(2)}</span>
-              <button onclick="addToCart(${p.id})" class="gold-gradient text-black px-3.5 py-2 rounded-lg text-xs font-bold hover:opacity-90">
-                <i class="fa-solid fa-plus mr-1"></i> Ku dar
-              </button>
+      document.getElementById("targetName").textContent = currentTarget.name;
+
+      // Isku qas boosaska sanduuqyada
+      const boxOrder = shuffle(selected);
+      const boxesGrid = document.getElementById("boxesGrid");
+      boxesGrid.innerHTML = "";
+
+      boxOrder.forEach((country, idx) => {
+        const box = document.createElement("div");
+        box.className = "mystery-box";
+        box.innerHTML = `
+          <div class="box-inner">
+            <div class="box-front">
+              <div class="num">${idx + 1}</div>
+              <div class="gift">🎁</div>
+            </div>
+            <div class="box-back">
+              <img src="${flagUrl(country.code)}" alt="${country.name}" />
+              <span>${country.name}</span>
             </div>
           </div>
-        </div>
-      `).join('') || `<p class="text-zinc-400 col-span-full text-center py-8">Alaab lama helin.</p>`;
-    }
-
-    function addToCart(id) {
-      const p = products.find(x => x.id === id);
-      const existing = cart.find(x => x.id === id);
-      if (existing) existing.qty++;
-      else cart.push({ ...p, qty: 1 });
-      updateCartUI();
-    }
-
-    function updateCartUI() {
-      document.getElementById('cart-count').textContent = cart.reduce((s, i) => s + i.qty, 0);
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      document.getElementById('cart-total').textContent = `$${total.toFixed(2)}`;
-      document.getElementById('cart-items').innerHTML = cart.map(i => `
-        <div class="flex items-center justify-between bg-black border border-zinc-800 rounded-xl p-2.5 text-sm">
-          <div>
-            <p class="font-bold">${i.name}</p>
-            <p class="text-xs text-yellow-400">$${i.price} x ${i.qty}</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="changeQty(${i.id}, -1)" class="w-7 h-7 bg-zinc-800 rounded">-</button>
-            <span>${i.qty}</span>
-            <button onclick="changeQty(${i.id}, 1)" class="w-7 h-7 bg-zinc-800 rounded">+</button>
-          </div>
-        </div>
-      `).join('') || `<p class="text-zinc-400 text-sm text-center py-3">Gaadhigaagu wuu madhan yahay.</p>`;
-    }
-
-    function changeQty(id, delta) {
-      const item = cart.find(x => x.id === id);
-      if (!item) return;
-      item.qty += delta;
-      if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
-      updateCartUI();
-    }
-
-    function openCart() { document.getElementById('cart-modal').classList.remove('hidden'); updateCartUI(); }
-    function closeCart() { document.getElementById('cart-modal').classList.add('hidden'); }
-    function copyNumber() { navigator.clipboard.writeText('252615632121'); alert('Lambarka 252615632121 waa la koobiyeeyay!'); }
-
-    function submitOrder(e) {
-      e.preventDefault();
-      if (!cart.length) return alert('Fadlan marka hore alaab ku dar gaadhiga.');
-      const payment = document.querySelector('input[name="payment"]:checked').value;
-      const order = {
-        id: Date.now(),
-        customer: document.getElementById('cust-name').value,
-        phone: document.getElementById('cust-phone').value,
-        address: document.getElementById('cust-address').value,
-        payment,
-        items: cart.map(i => `${i.name} (x${i.qty})`).join(', '),
-        total: cart.reduce((s, i) => s + i.price * i.qty, 0),
-        status: 'Cusub',
-        date: new Date().toLocaleString()
-      };
-      orders.unshift(order);
-      localStorage.setItem('cazaam_orders', JSON.stringify(orders));
-      const msg = encodeURIComponent(`Dalab Cusub - Cazaam Store\nMagaca: ${order.customer}\nTelefoon: ${order.phone}\nCinwaan: ${order.address}\nLacag-bixinta: ${order.payment}\nAlaabta: ${order.items}\nWadarta: $${order.total.toFixed(2)}`);
-      cart = [];
-      updateCartUI();
-      closeCart();
-      alert('Dalabkaaga waa la diiwaangeliyay! Waxaad hadda ku diri kartaa WhatsApp.');
-      window.open(`https://wa.me/252615632121?text=${msg}`, '_blank');
-    }
-
-    // ADMIN LOGIC
-    function openAdminLogin() {
-      if (isAdmin) showAdminPanel();
-      else document.getElementById('login-modal').classList.remove('hidden');
-    }
-    function closeLoginModal() { document.getElementById('login-modal').classList.add('hidden'); }
-    function handleAdminLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('login-email').value.trim();
-      const pass = document.getElementById('login-pass').value;
-      if (email === 'admin@cazaam.so' && pass === 'cazaam123') {
-        isAdmin = true;
-        sessionStorage.setItem('cazaam_admin', 'true');
-        closeLoginModal();
-        showAdminPanel();
-      } else {
-        alert('Email ama password waa khalad!');
-      }
-    }
-    function logoutAdmin() {
-      isAdmin = false;
-      sessionStorage.removeItem('cazaam_admin');
-      showStore();
-    }
-    function showAdminPanel() {
-      document.getElementById('store-view').classList.add('hidden');
-      document.getElementById('admin-view').classList.remove('hidden');
-      renderAdminProducts();
-      renderAdminOrders();
-    }
-    function showStore() {
-      document.getElementById('admin-view').classList.add('hidden');
-      document.getElementById('store-view').classList.remove('hidden');
-      renderProducts();
-    }
-    function switchAdminTab(tab) {
-      ['products', 'orders', 'supabase'].forEach(t => {
-        document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`tab-${t}`);
-        btn.className = t === tab
-          ? 'admin-tab gold-gradient text-black font-bold px-4 py-2 rounded-lg text-sm'
-          : 'admin-tab bg-zinc-900 border border-yellow-500/30 text-yellow-400 font-bold px-4 py-2 rounded-lg text-sm';
+        `;
+        box.addEventListener("click", () => handlePick(box, country));
+        boxesGrid.appendChild(box);
       });
     }
-    function saveProduct(e) {
-      e.preventDefault();
-      const editId = document.getElementById('edit-product-id').value;
-      const obj = {
-        id: editId ? Number(editId) : Date.now(),
-        name: document.getElementById('p-name').value.trim(),
-        price: Number(document.getElementById('p-price').value),
-        category: document.getElementById('p-category').value,
-        image: document.getElementById('p-image').value.trim(),
-        desc: document.getElementById('p-desc').value.trim()
-      };
-      if (editId) products = products.map(p => p.id === obj.id ? obj : p);
-      else products.unshift(obj);
-      localStorage.setItem('cazaam_products', JSON.stringify(products));
-      resetProductForm();
-      renderAdminProducts();
-      alert('Alaabta waa la kaydiyay!');
-    }
-    function editProduct(id) {
-      const p = products.find(x => x.id === id);
-      if (!p) return;
-      document.getElementById('edit-product-id').value = p.id;
-      document.getElementById('p-name').value = p.name;
-      document.getElementById('p-price').value = p.price;
-      document.getElementById('p-category').value = p.category;
-      document.getElementById('p-image').value = p.image || '';
-      document.getElementById('p-desc').value = p.desc || '';
-      document.getElementById('form-title').textContent = 'Wax ka beddel Alaabta';
-    }
-    function deleteProduct(id) {
-      if (!confirm('Ma hubtaa inaad tirtirto alaabtan?')) return;
-      products = products.filter(p => p.id !== id);
-      localStorage.setItem('cazaam_products', JSON.stringify(products));
-      renderAdminProducts();
-    }
-    function resetProductForm() {
-      document.getElementById('product-form').reset();
-      document.getElementById('edit-product-id').value = '';
-      document.getElementById('form-title').textContent = 'Ku dar Alaab Cusub';
-    }
-    function renderAdminProducts() {
-      document.getElementById('admin-product-list').innerHTML = products.map(p => `
-        <tr class="border-b border-zinc-800/70">
-          <td class="py-2.5 font-semibold">${p.name}</td>
-          <td class="py-2.5 text-zinc-400">${p.category}</td>
-          <td class="py-2.5 text-yellow-400 font-bold">$${Number(p.price).toFixed(2)}</td>
-          <td class="py-2.5 text-right space-x-2">
-            <button onclick="editProduct(${p.id})" class="text-yellow-400 hover:underline text-xs font-bold">Beddel</button>
-            <button onclick="deleteProduct(${p.id})" class="text-red-400 hover:underline text-xs font-bold">Tirtir</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-    function renderAdminOrders() {
-      document.getElementById('admin-orders-list').innerHTML = orders.map(o => `
-        <div class="bg-black border border-zinc-800 rounded-xl p-4 text-sm space-y-1">
-          <div class="flex justify-between">
-            <span class="font-bold text-yellow-400">${o.customer} (${o.phone})</span>
-            <span class="text-xs bg-yellow-400/20 text-yellow-400 px-2 py-0.5 rounded">${o.payment}</span>
-          </div>
-          <p class="text-zinc-300 text-xs">${o.items}</p>
-          <p class="text-zinc-400 text-xs">Cinwaan: ${o.address} • ${o.date}</p>
-          <p class="font-bold text-white">Wadarta: $${Number(o.total).toFixed(2)}</p>
-        </div>
-      `).join('') || `<p class="text-zinc-400 text-sm">Wali dalabaad ma jiraan.</p>`;
+
+    function handlePick(boxEl, chosenCountry) {
+      if (roundOver) return;
+      roundOver = true;
+
+      const back = boxEl.querySelector(".box-back");
+      const feedback = document.getElementById("feedback");
+
+      boxEl.classList.add("flipped");
+
+      if (chosenCountry.code === currentTarget.code) {
+        score += 10;
+        document.getElementById("score").textContent = score;
+        back.classList.add("correct");
+        feedback.textContent = `🎉 Hambalyo! Waad heshay calanka ${currentTarget.name} (+10 dhibcood)`;
+        feedback.className = "feedback win";
+        playWinSound();
+        launchConfetti();
+      } else {
+        back.classList.add("wrong");
+        feedback.textContent = `❌ Nasiib darro! Kani waa ${chosenCountry.name}. Kan saxda ah wuu furmayaa.`;
+        feedback.className = "feedback lose";
+
+        // Tus sanduuqa saxda ah
+        document.querySelectorAll(".mystery-box").forEach(b => {
+          const img = b.querySelector(".box-back img");
+          if (img && img.alt === currentTarget.name) {
+            b.classList.add("flipped");
+            b.querySelector(".box-back").classList.add("correct");
+          }
+        });
+      }
+
+      document.getElementById("nextBtn").disabled = false;
     }
 
-    initSupabase();
-    renderCategories();
-    renderProducts();
+    function nextRound() {
+      round += 1;
+      document.getElementById("round").textContent = round;
+      startRound();
+    }
+
+    loadSavedAvatar();
+    startRound();
   </script>
 </body>
 </html>
